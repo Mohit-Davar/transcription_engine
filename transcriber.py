@@ -120,6 +120,27 @@ liquid_option = click.option(
     show_default=True,
     help="Use Liquid AI LFM2.5-Audio for transcription",
 )
+openai_option = click.option(
+    "--openai",
+    is_flag=True,
+    default=settings.config.getboolean("openai", False),
+    show_default=True,
+    help="Use OpenAI Whisper API for transcription",
+)
+gemini_option = click.option(
+    "--gemini",
+    is_flag=True,
+    default=settings.config.getboolean("gemini", False),
+    show_default=True,
+    help="Use Gemini API for transcription",
+)
+sarvam_option = click.option(
+    "--sarvam",
+    is_flag=True,
+    default=settings.config.getboolean("sarvam", False),
+    show_default=True,
+    help="Use Sarvam AI for transcription",
+)
 diarize = click.option(
     "-M",
     "--diarize",
@@ -286,6 +307,9 @@ add_category = click.option(
 @smallestai_option
 @cohere_option
 @liquid_option
+@openai_option
+@gemini_option
+@sarvam_option
 # Available features for transcription services
 @diarize
 @summarize
@@ -330,6 +354,9 @@ def transcribe(
     smallestai: bool,
     cohere: bool,
     liquid: bool,
+    openai: bool,
+    gemini: bool,
+    sarvam: bool,
     summarize: bool,
     diarize: bool,
     upload: bool,
@@ -374,6 +401,9 @@ def transcribe(
         "smallestai": smallestai,
         "cohere": cohere,
         "liquid": liquid,
+        "openai": openai,
+        "gemini": gemini,
+        "sarvam": sarvam,
         "summarize": summarize,
         "diarize": diarize,
         "upload": upload,
@@ -478,7 +508,7 @@ def preprocess(
 @click.argument(
     "service",
     nargs=1,
-    type=click.Choice(["whisper", "deepgram", "smallestai", "cohere", "liquid"]),
+    type=click.Choice(["whisper", "deepgram", "smallestai", "cohere", "liquid", "openai", "gemini", "sarvam"]),
 )
 @click.argument("metadata_json_file", nargs=1)
 # Options for configuring the transcription postprocess
@@ -512,6 +542,9 @@ def postprocess(
             smallestai=service == "smallestai",
             cohere=service == "cohere",
             liquid=service == "liquid",
+            openai=service == "openai",
+            gemini=service == "gemini",
+            sarvam=service == "sarvam",
             github=github,
             upload=upload,
             username=username,

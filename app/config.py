@@ -137,6 +137,13 @@ class Settings:
         )
 
     @property
+    def SARVAM_API_KEY(self):
+        return self._get_env_variable(
+            "SARVAM_API_KEY",
+            "To use Sarvam AI transcription you need to define a 'SARVAM_API_KEY' in your .env file",
+        )
+
+    @property
     def YOUTUBE_API_KEY(self):
         return self._get_env_variable(
             "YOUTUBE_API_KEY",

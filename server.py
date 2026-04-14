@@ -7,6 +7,7 @@ from routes.curator import router as curator_router
 from routes.ingestion import router as ingestion_router
 from routes.media import router as media_router
 from routes.transcription import router as transcription_router
+from routes.benchmark import router as benchmark_router
 
 
 app = FastAPI()
@@ -42,6 +43,7 @@ async def duplicate_source_exception_handler(
 
 
 app.include_router(transcription_router, prefix="/transcription")
+app.include_router(benchmark_router, prefix="/benchmark")
 app.include_router(curator_router, prefix="/curator")
 app.include_router(media_router, prefix="/media")
 app.include_router(ingestion_router, prefix="/ingestion")

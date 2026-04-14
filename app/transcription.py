@@ -31,6 +31,9 @@ class Transcription:
         smallestai=False,
         cohere=False,
         liquid=False,
+        openai=False,
+        gemini=False,
+        sarvam=False,
         diarize=False,
         upload=False,
         model_output_dir="local_models/",
@@ -118,6 +121,12 @@ class Transcription:
             self.service = services.Cohere(upload, self.metadata_writer)
         elif liquid:
             self.service = services.Liquid(upload, self.metadata_writer)
+        elif openai:
+            self.service = services.OpenAI(upload, self.metadata_writer)
+        elif gemini:
+            self.service = services.Gemini(upload, self.metadata_writer)
+        elif sarvam:
+            self.service = services.Sarvam(upload, self.metadata_writer)
         else:
             self.service = services.Whisper(model, upload, self.metadata_writer)
 

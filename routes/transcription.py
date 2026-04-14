@@ -43,6 +43,9 @@ def get_transcription_instance(**kwargs) -> Transcription:
         elif kwargs.get("smallestai"): requested_service = "smallestai"
         elif kwargs.get("cohere"): requested_service = "cohere"
         elif kwargs.get("liquid"): requested_service = "liquid"
+        elif kwargs.get("openai"): requested_service = "openai"
+        elif kwargs.get("gemini"): requested_service = "gemini"
+        elif kwargs.get("sarvam"): requested_service = "sarvam"
         elif "model" in kwargs: requested_service = "whisper" # Whisper is targeted if 'model' is present but others aren't
         
         if requested_service and requested_service not in current_service:
@@ -127,6 +130,9 @@ async def add_to_queue(
     diarize: bool = Form(False),
     cohere: bool = Form(False),
     liquid: bool = Form(False),
+    openai: bool = Form(False),
+    gemini: bool = Form(False),
+    sarvam: bool = Form(False),
     upload: bool = Form(False),
     model_output_dir: str = Form("local_models/"),
     username: str = Form(None),
@@ -153,6 +159,9 @@ async def add_to_queue(
             smallestai=smallestai,
             cohere=cohere,
             liquid=liquid,
+            openai=openai,
+            gemini=gemini,
+            sarvam=sarvam,
             diarize=diarize,
             upload=upload,
             model_output_dir=model_output_dir,
