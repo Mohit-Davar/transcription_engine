@@ -86,6 +86,12 @@ class Settings:
         return self._get_env_variable("S3_BUCKET")
 
     @property
+    def LIQUID_MODEL_ID(self):
+        return self.config.get(
+            "liquid", "model_id", fallback="LiquidAI/LFM2.5-Audio-1.5B"
+        )
+
+    @property
     def GITHUB_APP_ID(self):
         return self._get_env_variable(
             "GITHUB_APP_ID",
@@ -121,6 +127,13 @@ class Settings:
         return self._get_env_variable(
             "SMALLEST_API_KEY",
             "To use SmallestAI Pulse STT you need to define a 'SMALLEST_API_KEY' in your .env file",
+        )
+
+    @property
+    def COHERE_API_KEY(self):
+        return self._get_env_variable(
+            "COHERE_API_KEY",
+            "To use Cohere Transcribe you need to define a 'COHERE_API_KEY' in your .env file",
         )
 
     @property

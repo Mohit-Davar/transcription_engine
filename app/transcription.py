@@ -29,6 +29,8 @@ class Transcription:
         summarize=False,
         deepgram=False,
         smallestai=False,
+        cohere=False,
+        liquid=False,
         diarize=False,
         upload=False,
         model_output_dir="local_models/",
@@ -112,6 +114,10 @@ class Transcription:
             self.service = services.SmallestAI(
                 diarize, upload, self.metadata_writer
             )
+        elif cohere:
+            self.service = services.Cohere(upload, self.metadata_writer)
+        elif liquid:
+            self.service = services.Liquid(upload, self.metadata_writer)
         else:
             self.service = services.Whisper(model, upload, self.metadata_writer)
 

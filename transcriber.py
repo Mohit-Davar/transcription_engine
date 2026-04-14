@@ -106,6 +106,20 @@ smallestai_option = click.option(
     show_default=True,
     help="Use SmallestAI Pulse STT for transcription",
 )
+cohere_option = click.option(
+    "--cohere",
+    is_flag=True,
+    default=settings.config.getboolean("cohere", False),
+    show_default=True,
+    help="Use Cohere Transcribe for transcription",
+)
+liquid_option = click.option(
+    "--liquid",
+    is_flag=True,
+    default=settings.config.getboolean("liquid", False),
+    show_default=True,
+    help="Use Liquid AI LFM2.5-Audio for transcription",
+)
 diarize = click.option(
     "-M",
     "--diarize",
@@ -270,6 +284,8 @@ add_category = click.option(
 @whisper
 @deepgram
 @smallestai_option
+@cohere_option
+@liquid_option
 # Available features for transcription services
 @diarize
 @summarize
@@ -312,6 +328,8 @@ def transcribe(
     github: bool,
     deepgram: bool,
     smallestai: bool,
+    cohere: bool,
+    liquid: bool,
     summarize: bool,
     diarize: bool,
     upload: bool,
@@ -354,6 +372,8 @@ def transcribe(
         "github": github,
         "deepgram": deepgram,
         "smallestai": smallestai,
+        "cohere": cohere,
+        "liquid": liquid,
         "summarize": summarize,
         "diarize": diarize,
         "upload": upload,
@@ -456,7 +476,9 @@ def preprocess(
 
 @cli.command()
 @click.argument(
-    "service", nargs=1, type=click.Choice(["whisper", "deepgram", "smallestai"])
+    "service",
+    nargs=1,
+    type=click.Choice(["whisper", "deepgram", "smallestai", "cohere", "liquid"]),
 )
 @click.argument("metadata_json_file", nargs=1)
 # Options for configuring the transcription postprocess
@@ -488,6 +510,8 @@ def postprocess(
         transcription = Transcription(
             deepgram=service == "deepgram",
             smallestai=service == "smallestai",
+            cohere=service == "cohere",
+            liquid=service == "liquid",
             github=github,
             upload=upload,
             username=username,

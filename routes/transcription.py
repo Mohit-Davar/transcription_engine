@@ -26,6 +26,29 @@ transcription_instance = None
 
 def get_transcription_instance(**kwargs) -> Transcription:
     global transcription_instance
+    
+    # If a transcription is already in progress, we must use the existing instance
+    if transcription_instance is not None and transcription_instance.status == "in_progress":
+        return transcription_instance
+        
+    # If an instance exists but we are requesting a different service, or if we just want a fresh one
+    # we reset it (provided it's not in progress)
+    if transcription_instance is not None and kwargs:
+        # Check if the service flags match. If not, reset.
+        current_service = transcription_instance.service.__class__.__name__.lower()
+        
+        # Determine which service is being requested in THIS call
+        requested_service = None
+        if kwargs.get("deepgram"): requested_service = "deepgram"
+        elif kwargs.get("smallestai"): requested_service = "smallestai"
+        elif kwargs.get("cohere"): requested_service = "cohere"
+        elif kwargs.get("liquid"): requested_service = "liquid"
+        elif "model" in kwargs: requested_service = "whisper" # Whisper is targeted if 'model' is present but others aren't
+        
+        if requested_service and requested_service not in current_service:
+            logger.info(f"Switching transcription service from {current_service} to {requested_service}. Resetting instance.")
+            transcription_instance = None
+
     if transcription_instance is None:
         transcription_instance = Transcription(**kwargs)
         logger.debug(transcription_instance)
@@ -102,6 +125,8 @@ async def add_to_queue(
     smallestai: bool = Form(False),
     summarize: bool = Form(False),
     diarize: bool = Form(False),
+    cohere: bool = Form(False),
+    liquid: bool = Form(False),
     upload: bool = Form(False),
     model_output_dir: str = Form("local_models/"),
     username: str = Form(None),
@@ -126,6 +151,8 @@ async def add_to_queue(
             summarize=summarize,
             deepgram=deepgram,
             smallestai=smallestai,
+            cohere=cohere,
+            liquid=liquid,
             diarize=diarize,
             upload=upload,
             model_output_dir=model_output_dir,
