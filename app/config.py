@@ -87,9 +87,7 @@ class Settings:
 
     @property
     def LIQUID_MODEL_ID(self):
-        return self.config.get(
-            "liquid", "model_id", fallback="LiquidAI/LFM2.5-Audio-1.5B"
-        )
+        return os.getenv("LIQUID_MODEL_ID", "LiquidAI/LFM2.5-Audio-1.5B")
 
     @property
     def GITHUB_APP_ID(self):

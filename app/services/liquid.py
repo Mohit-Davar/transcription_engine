@@ -23,23 +23,41 @@ class Liquid:
                 import torch
                 from liquid_audio import LFM2AudioModel, LFM2AudioProcessor
 
+                # Try to determine device - wrap this too as is_available() can crash on broken DLLs
+                try:
+                    device = "cuda" if torch.cuda.is_available() else "cpu"
+                except Exception as e:
+                    logger.warning(f"(liquid) Device detection failed: {e}. Defaulting to CPU.")
+                    device = "cpu"
                 
-                logger.info(f"(liquid) Loading model [{self.model_id}]...")
-                device = "cuda" if torch.cuda.is_available() else "cpu"
-                
-                self._processor = LFM2AudioProcessor.from_pretrained(self.model_id)
-                self._model = LFM2AudioModel.from_pretrained(
-                    self.model_id, 
-                    device_map=device,
-                    torch_dtype=torch.float16 if device == "cuda" else torch.float32
-                ).eval()
+                try:
+                    logger.info(f"(liquid) Attempting to load model [{self.model_id}] on {device}...")
+                    self._processor = LFM2AudioProcessor.from_pretrained(self.model_id)
+                    self._model = LFM2AudioModel.from_pretrained(
+                        self.model_id, 
+                        device_map=device,
+                        torch_dtype=torch.float16 if device == "cuda" else torch.float32
+                    ).eval()
+                except Exception as e:
+                    # Catch everything: WinError 126, DLL mismatches, OOM, etc.
+                    if device == "cuda":
+                        logger.warning(f"(liquid) Model loading on CUDA failed: {e}. Forcing CPU fallback...")
+                        self._processor = LFM2AudioProcessor.from_pretrained(self.model_id)
+                        self._model = LFM2AudioModel.from_pretrained(
+                            self.model_id, 
+                            device_map="cpu",
+                            torch_dtype=torch.float32
+                        ).eval()
+                    else:
+                        raise e
                 
             except ImportError:
                 raise Exception(
                     "liquid-audio library not found. Please run 'pip install liquid-audio'"
                 )
             except Exception as e:
-                raise Exception(f"(liquid) Error loading model: {e}")
+                # This catches errors that occur even on CPU fallback or during basic imports
+                raise Exception(f"(liquid) Fatal error loading model: {e}")
 
     def audio_to_text(self, audio_file):
         """Transcribe audio using Liquid AI Sequential generation."""
